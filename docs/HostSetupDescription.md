@@ -209,9 +209,9 @@ rocky@адрес_хоста: Permission denied (publickey).
 
 Решение - были изменены права на ключи:
 ```bash
-chmod 700 /home/pd/pd_log_controller/.ssh
-chmod 600 /home/pd/pd_log_controller/.ssh/ssh-hse-priv.key
-chmod 644 /home/pd/pd_log_controller/.ssh/ssh-hse-pub.pub
+chmod 700 /home/pd/hostpulse/.ssh
+chmod 600 /home/pd/hostpulse/.ssh/ssh-hse-priv.key
+chmod 644 /home/pd/hostpulse/.ssh/ssh-hse-pub.pub
 ```
 
 Пояснение:
@@ -223,19 +223,19 @@ chmod 644 /home/pd/pd_log_controller/.ssh/ssh-hse-pub.pub
 
 Исправление:
 ```bash
-chmod 700 /home/pd/pd_log_controller/.ssh
+chmod 700 /home/pd/hostpulse/.ssh
 ```
 
 ### 3.3 Ошибка неправильного указания SSH-ключа
 Неправильная команда:
 ```bash
-ssh -l /home/pd/pd_log_controller/.ssh/ssh-hse-priv.key rocky@11.11.11.111
+ssh -l /home/pd/hostpulse/.ssh/ssh-hse-priv.key rocky@11.11.11.111
 ```
 Опция `-l` означает login, то есть имя пользователя, а не путь к ключу.
 
 Правильно использовать опцию `-i`:
 ```bash
-ssh -i /home/pd/pd_log_controller/.ssh/ssh-hse-priv.key rocky@11.11.11.111
+ssh -i /home/pd/hostpulse/.ssh/ssh-hse-priv.key rocky@11.11.11.111
 ```
 
 ## 4. Проверка характеристик системы
@@ -296,7 +296,7 @@ sudo dnf repolist
 Нужно создать директорию для секретов и других локальных файлов
 
 ```bash
-mkdir ~/pd_log_controller && cd ~/pd_log_controller
+mkdir ~/hostpulse && cd ~/hostpulse
 ```
 
 ### 6.2 Файл секретов
@@ -351,3 +351,42 @@ uvicorn src.api.main:app --host 0.0.0.0 --port 8000
 ```bash
 sudo ss -tulpn | grep 8000
 ```
+
+## 8. Новый хост (с 2 июля 2026) и разбор «не могу зайти по SSH»
+
+Разделы 1–7 описывают старый инстанс (Rocky Linux, `rocky@11.11.11.111`). Актуальный хост другой:
+
+| Параметр | Значение |
+|----------|----------|
+| IP | `22.22.22.222` |
+| Пользователь | `opc` |
+| ОС | Oracle Linux 9.7 (aarch64) |
+| Shape | VM.Standard.A1.Flex, 1 OCPU, 6 GB |
+| Регион | `us-phoenix-1` |
+
+```bash
+ssh -i /home/pd/hostpulse/.ssh/oracle/ssh-hse-priv.key opc@22.22.22.222
+```
+
+### 8.1 Как диагностировать
+Смотрю, на каком шаге падает, — это сразу показывает класс проблемы:
+
+| Ошибка | Что значит |
+|--------|-----------|
+| `Connection timed out` | до порта 22 не достучаться: старый/неверный IP, инстанс остановлен, Security List, VPN |
+| `Permission denied (publickey)` | сеть ок, сервер не принял ключ: не тот ключ или не тот пользователь |
+| `bad permissions` | у приватного ключа права шире `600` |
+
+Здесь было сразу две причины: сначала неверный IP (старый хост), потом не тот ключ.
+
+### 8.2 Какой ключ подходит
+В консоли Oracle публичный ключ инстанса не показан. Его можно достать из Cloud Shell (значок `>_` справа вверху):
+```bash
+ID=ocid1.instance....      # OCID со страницы инстанса, одной строкой
+oci compute instance get --instance-id $ID --query 'data.metadata.ssh_authorized_keys' --raw-output
+```
+Дальше ищу локальный `.pub`, в котором есть это же тело ключа (`grep -F`). Подошёл `ssh-key.pub`/`ssh-key.key` (создан при запуске инстанса), а не `ssh-key-2026-07-0x.key`, как можно было подумать по датам в названии.
+
+Копию приватного ключа держу с правами `600`: `/home/pd/hostpulse/.ssh/oracle/ssh-hse-priv.key`.
+
+Урок: при перезапуске инстанса сверять IP и пользователя, а ключи называть понятно (`oracle-2026-07.key`), чтобы не путаться в `Downloads`.

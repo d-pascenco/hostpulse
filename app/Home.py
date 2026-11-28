@@ -17,6 +17,7 @@ st.set_page_config(
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 
 st.title("Log Controller")
+st.subheader("Вы предоставляете нам логи ваших сервисов, мы оцениваем и предсказываем их здоровье.")
 
 with st.expander("Ввести вручную", expanded=False):               # блок ввода логов вручную
 #    st.header("Отправить лог")

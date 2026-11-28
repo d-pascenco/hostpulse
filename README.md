@@ -17,7 +17,7 @@ ML-задача: anomaly detection / binary classification / time-series predict
 ### Полная структура проекта, включая игнорируемые
 
 ```
-pd_log_controller/
+hostpulse/
 ├─ .git/                        # служебные файлы git-репозитория
 ├─ .ssh                         # shh ключи
 │  ├─ git                       # ssh для гита

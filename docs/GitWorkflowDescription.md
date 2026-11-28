@@ -12,17 +12,17 @@ Git использует эти данные в коммитах.
 
 #### Вариант A: HTTPS
 
-`https://github.com/d-pascenco/pd_log_controller.git`
+`https://github.com/d-pascenco/hostpulse.git`
 
 При git push Git запросит логин и токен. Вместо пароля GitHub использует Personal Access Token.
 
 #### Вариант B: SSH
 
 ```bash
-mkdir -p /home/pd/pd_log_controller/.ssh/git
-ssh-keygen -t ed25519 -C "моя_почта" -f /home/pd/pd_log_controller/.ssh/git/id_ed25519
-ssh-add /home/pd/pd_log_controller/.ssh/git/id_ed25519
-cat /home/pd/pd_log_controller/.ssh/git/id_ed25519.pub
+mkdir -p /home/pd/hostpulse/.ssh/git
+ssh-keygen -t ed25519 -C "моя_почта" -f /home/pd/hostpulse/.ssh/git/id_ed25519
+ssh-add /home/pd/hostpulse/.ssh/git/id_ed25519
+cat /home/pd/hostpulse/.ssh/git/id_ed25519.pub
 ```
 Копирую публичный ключ и добавляю его в GitHub: Settings -> SSH and GPG keys -> New SSH key.
 Проверка подключения: `ssh -T git@github.com`.
@@ -40,9 +40,9 @@ git branch -M main
 git remote add origin <REMOTE_URL>
 git push -u origin main
 
-git remote add origin https://github.com/d-pascenco/pd_log_controller.git
+git remote add origin https://github.com/d-pascenco/hostpulse.git
 ## или
-git remote add origin git@github.com:d-pascenco/pd_log_controller.git
+git remote add origin git@github.com:d-pascenco/hostpulse.git
 ```
 `remote add origin` привязывает локальный репозиторий к удалённому репозиторию GitHub. 
 В качестве <REMOTE_URL> используется либо HTTPS URL, либо SSH URL.
