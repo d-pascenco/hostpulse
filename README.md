@@ -1,5 +1,5 @@
-# Разработка легковесного сервиса для обнаружения аномалий в использовании ресурсов персонального компьютера
-(Development of a Lightweight Service for Resource Anomaly Detection on a Personal Computer)
+## Разработка легковесного сервиса для обнаружения аномалий в использовании ресурсов персонального компьютера
+## (Development of a Lightweight Service for Resource Anomaly Detection on a Personal Computer)
 
 Вход: метрики ресурсов ПК (CPU, RAM, диск, сеть, процессы).
 Выход: аномалия или нет + насколько сильно, по какому ресурсу.
