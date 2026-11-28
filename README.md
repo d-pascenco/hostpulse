@@ -1,3 +1,4 @@
+# Пащенко Дмитрий Игоревич 
 ## Разработка легковесного сервиса для обнаружения аномалий в использовании ресурсов персонального компьютера
 ## (Development of a Lightweight Service for Resource Anomaly Detection on a Personal Computer)
 
